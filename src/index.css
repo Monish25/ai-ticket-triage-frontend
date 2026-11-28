@@ -1,0 +1,285 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
+
+/* The project's own token names, mapped onto the theme tokens. Yellow is the primary
+   action, blue is links, focus and what the AI drafted, mint is what a person decided, red is
+   Urgent. */
+@theme {
+  --font-sans: var(--font-body);
+
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.2rem;
+  --text-cell: 0.9375rem;
+  --text-cell--line-height: 1.35rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-section: 1.2rem;
+  --text-section--line-height: 1.55rem;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.9rem;
+  --text-figure: 2.25rem;
+  --text-figure--line-height: 2.5rem;
+  --text-hero: 3rem;
+  --text-hero--line-height: 3.15rem;
+  --text-jumbo: 4rem;
+  --text-jumbo--line-height: 4rem;
+
+  --color-panel: var(--color-card);
+  --color-rail: var(--color-paper-2);
+  --color-line: var(--color-rule);
+  --color-line-strong: oklch(85% 0.01 85);
+  --color-mute: var(--color-muted);
+  --color-edge-deep: oklch(82% 0.012 85);
+  --color-ink-edge: oklch(8% 0.01 255);
+
+  /* An ink sheet with paper type: the review queue's bulk bar and the sign-in's sample. */
+  --color-chrome: var(--color-ink);
+  --color-chrome-2: var(--color-ink-2);
+  --color-chrome-line: oklch(38% 0.014 255);
+  --color-chrome-ink: var(--color-paper);
+  --color-chrome-mute: oklch(82% 0.012 95);
+
+  --color-primary: var(--color-accent-2);
+  --color-primary-hover: oklch(43% 0.17 250);
+  --color-primary-soft: var(--color-sugar);
+
+  --color-ai: var(--color-accent-2);
+  --color-ai-soft: oklch(94% 0.025 236);
+  --color-human: var(--color-mint-deep);
+  --color-human-soft: oklch(94% 0.05 152);
+
+  --color-danger: var(--color-error);
+  --color-danger-hover: oklch(46% 0.19 27);
+  --color-danger-soft: oklch(94.5% 0.03 27);
+  --color-danger-edge: oklch(40% 0.16 27);
+  --color-success: var(--color-mint-deep);
+  --color-success-soft: oklch(94% 0.05 152);
+  --color-warning: oklch(45% 0.1 68);
+  --color-warning-soft: oklch(94% 0.06 88);
+
+  --color-urgent: var(--color-accent-3);
+  --color-urgent-soft: oklch(94% 0.04 22);
+  --color-high: oklch(48% 0.12 52);
+  --color-high-soft: oklch(92% 0.06 72);
+  --color-medium: oklch(43% 0.09 92);
+  --color-medium-soft: oklch(94% 0.08 96);
+  --color-low: var(--color-mint-deep);
+  --color-low-soft: oklch(94% 0.05 152);
+
+  /* Chart fills. Priority uses the dataviz status steps (critical, serious, warning, good), which
+     stay apart under colour-vision deficiency; every bar sits beside a labelled list. The
+     decision split pairs person-mint with a lighter AI blue (validated pair, labelled). */
+  --color-sev-urgent: #d03b3b;
+  --color-sev-high: #ec835a;
+  --color-sev-medium: #fab219;
+  --color-sev-low: #0ca30c;
+  --color-chart-ai: oklch(72% 0.11 245);
+
+  --radius-ctl: 8px;
+  --radius-panel: 12px;
+  --shadow-ctl: 0 1px 2px oklch(20% 0.014 255 / 0.06);
+  --shadow-panel: var(--shadow-card);
+  --shadow-pop: 0 2px 6px oklch(20% 0.014 255 / 0.08), 0 20px 40px -18px oklch(20% 0.014 255 / 0.28);
+  --shadow-sheet: 0 1px 2px oklch(20% 0.014 255 / 0.04), 0 4px 14px -8px oklch(20% 0.014 255 / 0.14);
+}
+
+@layer base {
+  /* Density: every size is in rem, so the root sets the scale for the whole app. Laptops and
+     desktops get a 14px root (about 12% denser, like a work tool); phones keep 16px so text
+     and touch targets stay comfortable. */
+  html {
+    background: var(--color-paper);
+    font-size: 16px;
+    font-kerning: normal;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (min-width: 48rem) {
+    html { font-size: 14px; }
+  }
+  body {
+    min-height: 100dvh;
+    font-weight: 400;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    caret-color: var(--color-accent-2);
+    background: var(--color-paper);
+  }
+  h1, h2, h3 { font-weight: 600; max-width: none; }
+  ::selection { background: color-mix(in oklab, var(--color-accent) 60%, transparent); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: 6px; }
+  button, [role="button"], a { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  a { text-underline-offset: 3px; }
+  table { border-collapse: separate; border-spacing: 0; }
+  th, td { font-variant-numeric: tabular-nums; }
+  input[type="checkbox"] { accent-color: var(--color-ink); }
+  * { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+  dialog { color: var(--color-ink); }
+  dialog::backdrop { background: color-mix(in oklab, var(--color-ink) 45%, transparent); }
+}
+
+@layer components {
+  /* Buttons: a quiet card with a thin edge below it. Hover warms the fill, a press drops it a
+     pixel onto its edge. No bounce anywhere. */
+  .stock {
+    --edge: 1px;
+    position: relative;
+    background-color: var(--color-card);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-line-strong), 0 var(--edge) 0 0 var(--color-edge-deep), var(--shadow-ctl);
+    transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap), background-color var(--dur-micro) var(--ease-snap), color var(--dur-micro) var(--ease-snap);
+  }
+  .stock::after { content: ""; position: absolute; inset: -6px -3px; }
+  .stock:hover:not(:disabled) { background-color: var(--color-paper); }
+  .stock:active:not(:disabled) { --edge: 0px; translate: 0 1px; }
+  .stock[aria-busy="true"] { opacity: 0.85; cursor: progress; }
+  .stock--primary { background-color: var(--color-accent); color: var(--color-accent-ink); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-accent-deep) 55%, transparent), 0 var(--edge) 0 0 var(--color-accent-deep), var(--shadow-ctl); }
+  .stock--primary:hover:not(:disabled) { background-color: color-mix(in oklab, var(--color-accent) 90%, var(--color-accent-deep)); }
+  .stock--danger { background-color: var(--color-danger); color: var(--color-card); box-shadow: 0 var(--edge) 0 0 var(--color-danger-edge), var(--shadow-ctl); }
+  .stock--danger:hover:not(:disabled) { background-color: var(--color-danger-hover); }
+  .stock--ink { background-color: var(--color-ink); color: var(--color-paper); box-shadow: 0 var(--edge) 0 0 var(--color-ink-edge), var(--shadow-ctl); }
+  .stock--ink:hover:not(:disabled) { background-color: var(--color-ink-2); }
+  .stock--approve { background-color: var(--color-human-soft); color: var(--color-human); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-human) 35%, transparent), 0 var(--edge) 0 0 color-mix(in oklab, var(--color-human) 40%, var(--color-card)); }
+  .stock--approve:hover:not(:disabled) { background-color: var(--color-mint); color: var(--color-ink); }
+  .stock--reject:hover:not(:disabled) { background-color: var(--color-danger-soft); color: var(--color-danger); }
+  .stock--ai { background-color: var(--color-ai-soft); color: var(--color-ai); outline: 1.5px dashed var(--color-ai); outline-offset: -1.5px; box-shadow: none; }
+  .stock--ai:hover:not(:disabled) { background-color: color-mix(in oklab, var(--color-ai-soft) 70%, var(--color-sugar)); }
+  .stock--ai:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  .stock--flat { box-shadow: none; background-color: transparent; }
+  .stock--flat:hover:not(:disabled) { background-color: var(--color-paper-2); }
+  .stock--flat:active:not(:disabled) { translate: 0 1px; }
+  /* Disabled on three channels: a flat paper fill, muted ink and the not-allowed cursor. */
+  .stock:disabled:not([aria-busy="true"]) {
+    --edge: 0px;
+    opacity: 0.7;
+    cursor: not-allowed;
+    background: var(--color-paper-2);
+    color: var(--color-muted);
+    box-shadow: inset 0 0 0 1px var(--color-rule);
+    outline-color: var(--color-line-strong);
+  }
+
+  /* A white panel on the page. */
+  .sheet { background: var(--color-card); border-radius: var(--radius-panel); box-shadow: inset 0 0 0 1px var(--color-rule), var(--shadow-sheet); }
+
+  /* The decision mark: an AI draft sits on a dashed blue edge; a person's decision draws the
+     edge solid in mint and settles the card a pixel. */
+  .draft {
+    --edge: 1px;
+    position: relative;
+    border-radius: var(--radius-card);
+    background: var(--color-card);
+    outline: 1.5px dashed var(--color-ai);
+    outline-offset: -1.5px;
+    box-shadow: 0 var(--edge) 0 0 var(--color-edge-deep), var(--shadow-sheet);
+    transition: translate var(--dur-short) var(--ease-snap), box-shadow var(--dur-short) var(--ease-snap), background-color var(--dur-short) var(--ease-snap);
+  }
+  a.draft:hover, button.draft:hover { background-color: var(--color-paper); translate: 0 -1px; --edge: 2px; }
+  a.draft:active, button.draft:active { --edge: 0px; translate: 0 1px; }
+  .draft:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  .draft[data-decided="approved"] { --edge: 0px; translate: 0 1px; outline-style: solid; outline-color: var(--color-human); }
+  .draft[data-decided="rejected"] { --edge: 0px; translate: 0 1px; outline-style: solid; outline-color: var(--color-line-strong); }
+
+  /* Provenance marks: the product's grammar. Underlines wrap with the text and never touch it. */
+  .prov-ai { text-decoration: underline dashed var(--color-ai); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  .prov-human { text-decoration: underline solid var(--color-human); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+  /* The same marks under a large figure, scaled to it: dashed blue for what the AI drafted,
+     solid mint for what a person decided, solid ink for what is written to HubSpot. */
+  .mark-ai, .mark-human, .mark-ink { text-decoration-line: underline; text-decoration-thickness: max(2px, 0.05em); text-underline-offset: 0.16em; text-decoration-skip-ink: none; }
+  .mark-ai { text-decoration-style: dashed; text-decoration-color: var(--color-ai); }
+  .mark-human { text-decoration-style: solid; text-decoration-color: var(--color-human); }
+  .mark-ink { text-decoration-style: solid; text-decoration-color: var(--color-ink); }
+
+  /* A row's trailing chevron leans toward where the row goes. */
+  .nudge { transition: translate var(--dur-micro) var(--ease-out); }
+  .group:hover .nudge, .group:focus-visible .nudge { translate: 2px 0; }
+
+  /* The panel a person decides in (the proposal, the sign-in box): a firmer frame than a sheet. */
+  .neatline { border: 1px solid var(--color-line-strong); box-shadow: var(--shadow-sheet); }
+
+  /* One sticky element per table: the head row, not each cell. */
+  .data-table thead { position: sticky; top: 0; z-index: var(--z-raised); }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-paper-2) 25%, var(--color-paper) 50%, var(--color-paper-2) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+    border-radius: 8px;
+  }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+  /* Markdown from the chat assistant (answers and thinking). Preflight strips list and heading
+     styles, so the few the assistant writes are put back here. */
+  .chat-md { overflow-wrap: anywhere; }
+  .chat-md > * + * { margin-top: var(--space-xs); }
+  .chat-md :where(h1, h2, h3, h4, h5, h6) { font-size: var(--text-body); line-height: var(--text-body--line-height); font-weight: 600; color: var(--color-ink); letter-spacing: 0; }
+  .chat-md strong { font-weight: 600; color: var(--color-ink); }
+  .chat-md ul { list-style: disc; padding-left: 1.25rem; }
+  .chat-md ol { list-style: decimal; padding-left: 1.25rem; }
+  .chat-md li + li, .chat-md li > :where(ul, ol) { margin-top: var(--space-3xs); }
+  .chat-md a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; }
+  .chat-md code { font-family: var(--font-outlier); font-size: 0.85em; background: var(--color-paper-2); border-radius: 6px; padding: 0 var(--space-2xs); }
+  .chat-md pre { background: var(--color-paper-2); border-radius: var(--radius-ctl); padding: var(--space-xs) var(--space-sm); overflow-x: auto; }
+  .chat-md pre code { background: none; padding: 0; }
+  .chat-md blockquote { border: 1px solid var(--color-rule); border-radius: var(--radius-ctl); padding: var(--space-xs) var(--space-sm); color: var(--color-ink-2); background: var(--color-paper-2); }
+  .chat-md hr { border-color: var(--color-line); }
+  /* Table columns size to whole words, so a ticket ID or a date never splits across lines; only
+     a word longer than its column breaks. */
+  .chat-md table { font-size: var(--text-cell); line-height: var(--text-cell--line-height); border: 1px solid var(--color-line); border-radius: var(--radius-ctl); overflow-wrap: normal; font-variant-numeric: tabular-nums; }
+  .chat-md :where(th, td) { padding: var(--space-2xs) var(--space-xs); text-align: left; vertical-align: top; border-bottom: 1px solid var(--color-line); overflow-wrap: break-word; }
+  .chat-md tr:last-child td { border-bottom: 0; }
+  .chat-md th { background: var(--color-paper-2); font-weight: 600; }
+
+  .drawer-enter { animation: drawer-in var(--dur-short) var(--ease-snap); }
+  @keyframes drawer-in { from { translate: 32px 0; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+  .dialog-enter { animation: dialog-in var(--dur-short) var(--ease-snap); }
+  @keyframes dialog-in { from { translate: 0 10px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+
+  /* The decision, acknowledged where it happened: an approved row or panel washes mint, a
+     rejected one washes grey, then both settle back. Colour only, so it reads under reduced
+     motion too. Panels fade back to their own white, rows to nothing. */
+  .sheet, .draft, .neatline { --wash-to: var(--color-card); }
+  .just-approved { animation: wash-approved 1400ms var(--ease-out); }
+  .just-rejected { animation: wash-rejected 1000ms var(--ease-out); }
+  @keyframes wash-approved { 0%, 30% { background-color: var(--color-human-soft); } to { background-color: var(--wash-to, transparent); } }
+  @keyframes wash-rejected { 0%, 30% { background-color: var(--color-paper-3); } to { background-color: var(--wash-to, transparent); } }
+
+  /* A figure that changed on a refresh takes a yellow highlight once, so the eye finds what moved. */
+  .figure-changed { border-radius: 6px; animation: figure-changed 1600ms var(--ease-out); }
+  @keyframes figure-changed {
+    0%, 25% { background-color: color-mix(in oklab, var(--color-accent) 55%, transparent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-accent) 55%, transparent); }
+    to { background-color: transparent; box-shadow: 0 0 0 4px transparent; }
+  }
+
+  /* Something that swaps in place (a badge after a decision) fades rather than snapping. */
+  .fade-in { animation: fade-in var(--dur-short) var(--ease-out); }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+  /* Toasts rise in from the corner and drop away faster than they came. */
+  .toast-in { animation: toast-in var(--dur-short) var(--ease-out); }
+  .toast-out { animation: toast-out 160ms var(--ease-in) forwards; }
+  @keyframes toast-in { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes toast-out { to { opacity: 0; translate: 0 6px; } }
+
+  /* The chosen tab's yellow pill slides to the next tab on navigation (View Transitions; browsers
+     without them simply swap). The page itself crossfades quickly underneath. */
+  .nav-pill { view-transition-name: nav-pill; }
+}
+
+::view-transition-group(nav-pill) { animation-duration: var(--dur-short); animation-timing-function: var(--ease-out); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 140ms; }
+
+/* Reduced motion keeps every state change and drops the movement: buttons and cards stop
+   shifting, entrances and exits become fades, the tab pill and the page swap without sliding,
+   and the loading shimmer holds still. The colour washes and highlights stay as they are. */
+@media (prefers-reduced-motion: reduce) {
+  .stock, .draft, .stock:hover, .stock:active, .draft:hover, .draft:active, .group:hover .nudge, .group:focus-visible .nudge { translate: none !important; }
+  .skeleton { animation: none; }
+  .drawer-enter, .dialog-enter, .toast-in, .fade-in { animation: fade-in var(--dur-short) linear; }
+  .toast-out { animation: fade-out 160ms linear forwards; }
+  @keyframes fade-out { to { opacity: 0; } }
+  .just-approved, .just-rejected, .figure-changed { animation-timing-function: linear; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
