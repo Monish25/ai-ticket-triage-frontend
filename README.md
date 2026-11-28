@@ -4,8 +4,10 @@ The React app for an AI-assisted support desk. A language model drafts who shoul
 ticket, how urgent it is and how long it will take, and a person approves it before anything
 changes in HubSpot. The screens are built around that rule: **AI suggests, people decide.**
 
-Backend (FastAPI, LangGraph, the AI and the HubSpot integration):
-[ai-ticket-triage](https://github.com/Monish25/ai-ticket-triage)
+| Part | Repository |
+|------|------------|
+| Backend and AI: FastAPI, LangGraph, HubSpot | [Monish25/ai-ticket-triage](https://github.com/Monish25/ai-ticket-triage) |
+| Frontend: React, Vite, Tailwind (this repo) | [Monish25/ai-ticket-triage-frontend](https://github.com/Monish25/ai-ticket-triage-frontend) |
 
 ![Ticket detail: the AI's classification and reasoning beside the recommended agent and the time estimate](docs/screenshots/ticket-detail.png)
 
